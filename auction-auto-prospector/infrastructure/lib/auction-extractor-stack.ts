@@ -8,7 +8,6 @@ import * as tasks from "aws-cdk-lib/aws-stepfunctions-tasks";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as cloudfrontOrigins from "aws-cdk-lib/aws-cloudfront-origins";
-import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import { Construct } from "constructs";
 import * as path from "path";
 
@@ -122,40 +121,6 @@ export class AuctionExtractorStack extends cdk.Stack {
     });
 
     // ========================================
-    // DYNAMODB TABLE FOR PROMPT VERSIONS
-    // ========================================
-
-    const promptVersionsTable = new dynamodb.Table(this, "PromptVersionsTable", {
-      tableName: `prompt-versions-${this.account}-${this.region}`,
-      partitionKey: { name: "PK", type: dynamodb.AttributeType.STRING },
-      sortKey: { name: "SK", type: dynamodb.AttributeType.STRING },
-      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
-      removalPolicy: cdk.RemovalPolicy.RETAIN, // Keep versions on stack deletion
-    });
-
-    // ========================================
-    // PROMPT MANAGER LAMBDA
-    // ========================================
-
-    const promptManagerFn = new lambdaNodejs.NodejsFunction(this, "PromptManagerFn", {
-      entry: path.join(lambdaDir, "prompt-manager/index.ts"),
-      handler: "handler",
-      runtime: lambda.Runtime.NODEJS_18_X,
-      architecture: lambda.Architecture.ARM_64,
-      timeout: cdk.Duration.minutes(2),
-      memorySize: 512,
-      environment: {
-        PROMPT_TABLE_NAME: promptVersionsTable.tableName,
-        BEDROCK_MODEL_ID: "us.anthropic.claude-3-7-sonnet-20250219-v1:0",
-      },
-      bundling: {
-        minify: true,
-        sourceMap: true,
-        externalModules: ["@aws-sdk/*"],
-      },
-    });
-
-    // ========================================
     // IAM PERMISSIONS
     // ========================================
 
@@ -173,15 +138,6 @@ export class AuctionExtractorStack extends cdk.Stack {
 
     // Job Orchestrator permissions
     storageBucket.grantReadWrite(jobOrchestratorFn);
-
-    // Prompt Manager permissions
-    promptVersionsTable.grantReadWriteData(promptManagerFn);
-    promptManagerFn.addToRolePolicy(
-      new iam.PolicyStatement({
-        actions: ["bedrock:InvokeModel"],
-        resources: ["*"],
-      })
-    );
 
     // ========================================
     // STEP FUNCTIONS
@@ -312,63 +268,6 @@ export class AuctionExtractorStack extends cdk.Stack {
     // GET /jobs/{jobId}/download - Get download URL
     const downloadResource = jobIdResource.addResource("download");
     downloadResource.addMethod("GET", jobOrchestratorIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // ========================================
-    // PROMPT MANAGER API ROUTES
-    // ========================================
-
-    const promptManagerIntegration = new apigateway.LambdaIntegration(promptManagerFn);
-
-    // /prompts resource
-    const promptsResource = api.root.addResource("prompts");
-
-    // GET /prompts/current - Get active prompt
-    const currentPromptResource = promptsResource.addResource("current");
-    currentPromptResource.addMethod("GET", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // POST /prompts/suggest - Generate AI suggestions
-    const suggestResource = promptsResource.addResource("suggest");
-    suggestResource.addMethod("POST", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // /prompts/versions resource
-    const versionsResource = promptsResource.addResource("versions");
-
-    // GET /prompts/versions - List all versions
-    versionsResource.addMethod("GET", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // POST /prompts/versions - Save new version
-    versionsResource.addMethod("POST", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // /prompts/versions/{id} resource
-    const versionIdResource = versionsResource.addResource("{id}");
-
-    // GET /prompts/versions/{id} - Get specific version
-    versionIdResource.addMethod("GET", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // GET /prompts/versions/{id}/diff - Get diff vs current
-    const diffResource = versionIdResource.addResource("diff");
-    diffResource.addMethod("GET", promptManagerIntegration, {
-      apiKeyRequired: true,
-    });
-
-    // /prompts/rollback/{id} resource
-    const rollbackResource = promptsResource.addResource("rollback");
-    const rollbackIdResource = rollbackResource.addResource("{id}");
-
-    // POST /prompts/rollback/{id} - Rollback to version
-    rollbackIdResource.addMethod("POST", promptManagerIntegration, {
       apiKeyRequired: true,
     });
 
