@@ -1,0 +1,96 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6": {
+      "displayName": "AuctionExtractorStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "101487848346-us-east-1-97737185": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    },
+    "d5e6a09b467206ecaabe2c79620af32d6f370865654fabcee96a827a0c523f21": {
+      "displayName": "PdfProcessorFn/Code",
+      "source": {
+        "path": "asset.d5e6a09b467206ecaabe2c79620af32d6f370865654fabcee96a827a0c523f21",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "101487848346-us-east-1-7ae3057d": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "d5e6a09b467206ecaabe2c79620af32d6f370865654fabcee96a827a0c523f21.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    },
+    "6eabb795bb7c11fccca70ef76e38ac23933fc73b43552b7472e27777ab2ea524": {
+      "displayName": "CsvGeneratorFn/Code",
+      "source": {
+        "path": "asset.6eabb795bb7c11fccca70ef76e38ac23933fc73b43552b7472e27777ab2ea524",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "101487848346-us-east-1-2ced2e22": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "6eabb795bb7c11fccca70ef76e38ac23933fc73b43552b7472e27777ab2ea524.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    },
+    "ff04e993544e62ff23cf4063a45e62bfd4e062cc00ec69abbe1bcf076ffe44a7": {
+      "displayName": "JobOrchestratorFn/Code",
+      "source": {
+        "path": "asset.ff04e993544e62ff23cf4063a45e62bfd4e062cc00ec69abbe1bcf076ffe44a7",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "101487848346-us-east-1-1ddc38bc": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "ff04e993544e62ff23cf4063a45e62bfd4e062cc00ec69abbe1bcf076ffe44a7.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    },
+    "40aae9042506fb56a48f344025156c281ff173698e8d41bbcc09d12f5bbf9a14": {
+      "displayName": "PromptManagerFn/Code",
+      "source": {
+        "path": "asset.40aae9042506fb56a48f344025156c281ff173698e8d41bbcc09d12f5bbf9a14",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "101487848346-us-east-1-f980b4a0": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "40aae9042506fb56a48f344025156c281ff173698e8d41bbcc09d12f5bbf9a14.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    },
+    "8b67c40aa6449c726cac4851e9782eb08597fd18ef3611a9f6ab26fe5e4931d9": {
+      "displayName": "AuctionExtractorStack Template",
+      "source": {
+        "path": "AuctionExtractorStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "101487848346-us-east-1-f57ef8af": {
+          "bucketName": "cdk-hnb659fds-assets-101487848346-us-east-1",
+          "objectKey": "8b67c40aa6449c726cac4851e9782eb08597fd18ef3611a9f6ab26fe5e4931d9.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::101487848346:role/cdk-hnb659fds-file-publishing-role-101487848346-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

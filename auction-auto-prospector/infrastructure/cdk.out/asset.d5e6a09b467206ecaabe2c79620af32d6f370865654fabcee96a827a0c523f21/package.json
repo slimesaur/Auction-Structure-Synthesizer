@@ -1,0 +1,15 @@
+{
+  "name": "bundling-temp-096d35a79fbff0dcfb330b4d4c033cb80a95b7511b8f9d1247ce45e75e1bf268-building",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "pdfjs-dist": "^4.0.379"
+  }
+}

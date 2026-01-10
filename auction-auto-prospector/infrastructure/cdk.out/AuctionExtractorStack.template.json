@@ -1,0 +1,3497 @@
+{
+ "Description": "Auction PDF Extractor - Serverless web application",
+ "Resources": {
+  "StorageBucket19DB2FF8": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "auction-extractor-storage-101487848346-us-east-1",
+    "CorsConfiguration": {
+     "CorsRules": [
+      {
+       "AllowedHeaders": [
+        "*"
+       ],
+       "AllowedMethods": [
+        "GET",
+        "PUT",
+        "POST"
+       ],
+       "AllowedOrigins": [
+        "*"
+       ],
+       "ExposedHeaders": [
+        "ETag"
+       ],
+       "MaxAge": 3000
+      }
+     ]
+    },
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 7,
+       "Id": "DeleteOldJobs",
+       "Prefix": "jobs/",
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/StorageBucket/Resource"
+   }
+  },
+  "StorageBucketPolicy41A048DB": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "StorageBucket19DB2FF8"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StorageBucket19DB2FF8",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "StorageBucket19DB2FF8",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/StorageBucket/Policy/Resource"
+   }
+  },
+  "StorageBucketAutoDeleteObjectsCustomResource105C81BD": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "StorageBucket19DB2FF8"
+    }
+   },
+   "DependsOn": [
+    "StorageBucketPolicy41A048DB"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/StorageBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-101487848346-us-east-1",
+     "S3Key": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "StorageBucket19DB2FF8"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+    "aws:asset:property": "Code"
+   }
+  },
+  "FrontendBucketEFE2E19C": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "auction-extractor-frontend-101487848346-us-east-1",
+    "PublicAccessBlockConfiguration": {
+     "BlockPublicAcls": true,
+     "BlockPublicPolicy": true,
+     "IgnorePublicAcls": true,
+     "RestrictPublicBuckets": true
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/FrontendBucket/Resource"
+   }
+  },
+  "FrontendBucketPolicy1DFF75D9": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "FrontendBucketEFE2E19C"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "FrontendBucketEFE2E19C",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "FrontendBucketEFE2E19C",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "CanonicalUser": {
+         "Fn::GetAtt": [
+          "OAIE1EFC67F",
+          "S3CanonicalUserId"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "FrontendBucketEFE2E19C",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "FrontendBucketEFE2E19C",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "s3:GetObject",
+       "Effect": "Allow",
+       "Principal": {
+        "CanonicalUser": {
+         "Fn::GetAtt": [
+          "OAIE1EFC67F",
+          "S3CanonicalUserId"
+         ]
+        }
+       },
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          {
+           "Fn::GetAtt": [
+            "FrontendBucketEFE2E19C",
+            "Arn"
+           ]
+          },
+          "/*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/FrontendBucket/Policy/Resource"
+   }
+  },
+  "FrontendBucketAutoDeleteObjectsCustomResourceDB860B32": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "FrontendBucketEFE2E19C"
+    }
+   },
+   "DependsOn": [
+    "FrontendBucketPolicy1DFF75D9"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/FrontendBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "PdfProcessorFnServiceRole81587744": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PdfProcessorFn/ServiceRole/Resource"
+   }
+  },
+  "PdfProcessorFnServiceRoleDefaultPolicyFD4AACDF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StorageBucket19DB2FF8",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "StorageBucket19DB2FF8",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": "bedrock:InvokeModel",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "PdfProcessorFnServiceRoleDefaultPolicyFD4AACDF",
+    "Roles": [
+     {
+      "Ref": "PdfProcessorFnServiceRole81587744"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PdfProcessorFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "PdfProcessorFn0C7ECA1E": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-101487848346-us-east-1",
+     "S3Key": "d5e6a09b467206ecaabe2c79620af32d6f370865654fabcee96a827a0c523f21.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "BUCKET_NAME": {
+       "Ref": "StorageBucket19DB2FF8"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 1024,
+    "Role": {
+     "Fn::GetAtt": [
+      "PdfProcessorFnServiceRole81587744",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 300
+   },
+   "DependsOn": [
+    "PdfProcessorFnServiceRoleDefaultPolicyFD4AACDF",
+    "PdfProcessorFnServiceRole81587744"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PdfProcessorFn/Resource",
+    "aws:asset:path": "asset.d5e6a09b467206ecaabe2c79620af32d6f370865654fabcee96a827a0c523f21",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "CsvGeneratorFnServiceRole6E4BA9C8": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/CsvGeneratorFn/ServiceRole/Resource"
+   }
+  },
+  "CsvGeneratorFnServiceRoleDefaultPolicy0CCEC65C": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:Abort*",
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StorageBucket19DB2FF8",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "StorageBucket19DB2FF8",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "CsvGeneratorFnServiceRoleDefaultPolicy0CCEC65C",
+    "Roles": [
+     {
+      "Ref": "CsvGeneratorFnServiceRole6E4BA9C8"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/CsvGeneratorFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "CsvGeneratorFn6841E092": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-101487848346-us-east-1",
+     "S3Key": "6eabb795bb7c11fccca70ef76e38ac23933fc73b43552b7472e27777ab2ea524.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "BUCKET_NAME": {
+       "Ref": "StorageBucket19DB2FF8"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "CsvGeneratorFnServiceRole6E4BA9C8",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 60
+   },
+   "DependsOn": [
+    "CsvGeneratorFnServiceRoleDefaultPolicy0CCEC65C",
+    "CsvGeneratorFnServiceRole6E4BA9C8"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/CsvGeneratorFn/Resource",
+    "aws:asset:path": "asset.6eabb795bb7c11fccca70ef76e38ac23933fc73b43552b7472e27777ab2ea524",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "JobOrchestratorFnServiceRole73FDCE5B": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/JobOrchestratorFn/ServiceRole/Resource"
+   }
+  },
+  "JobOrchestratorFnServiceRoleDefaultPolicy1DB8A8DF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:Abort*",
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:GetObject*",
+        "s3:List*",
+        "s3:PutObject",
+        "s3:PutObjectLegalHold",
+        "s3:PutObjectRetention",
+        "s3:PutObjectTagging",
+        "s3:PutObjectVersionTagging"
+       ],
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "StorageBucket19DB2FF8",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "StorageBucket19DB2FF8",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "states:ListExecutions",
+        "states:ListStateMachines",
+        "states:StartExecution"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Ref": "AuctionProcessingStateMachineF8884939"
+       }
+      },
+      {
+       "Action": [
+        "states:DescribeExecution",
+        "states:DescribeStateMachineForExecution",
+        "states:GetExecutionHistory"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":states:us-east-1:101487848346:execution:",
+          {
+           "Fn::Select": [
+            6,
+            {
+             "Fn::Split": [
+              ":",
+              {
+               "Ref": "AuctionProcessingStateMachineF8884939"
+              }
+             ]
+            }
+           ]
+          },
+          ":*"
+         ]
+        ]
+       }
+      },
+      {
+       "Action": [
+        "states:DescribeActivity",
+        "states:DescribeStateMachine",
+        "states:ListActivities"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "JobOrchestratorFnServiceRoleDefaultPolicy1DB8A8DF",
+    "Roles": [
+     {
+      "Ref": "JobOrchestratorFnServiceRole73FDCE5B"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/JobOrchestratorFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "JobOrchestratorFn64432A0E": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-101487848346-us-east-1",
+     "S3Key": "ff04e993544e62ff23cf4063a45e62bfd4e062cc00ec69abbe1bcf076ffe44a7.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "BUCKET_NAME": {
+       "Ref": "StorageBucket19DB2FF8"
+      },
+      "STATE_MACHINE_ARN": {
+       "Ref": "AuctionProcessingStateMachineF8884939"
+      }
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 256,
+    "Role": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFnServiceRole73FDCE5B",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 30
+   },
+   "DependsOn": [
+    "JobOrchestratorFnServiceRoleDefaultPolicy1DB8A8DF",
+    "JobOrchestratorFnServiceRole73FDCE5B"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/JobOrchestratorFn/Resource",
+    "aws:asset:path": "asset.ff04e993544e62ff23cf4063a45e62bfd4e062cc00ec69abbe1bcf076ffe44a7",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "PromptVersionsTableB6C5A731": {
+   "Type": "AWS::DynamoDB::Table",
+   "Properties": {
+    "AttributeDefinitions": [
+     {
+      "AttributeName": "PK",
+      "AttributeType": "S"
+     },
+     {
+      "AttributeName": "SK",
+      "AttributeType": "S"
+     }
+    ],
+    "BillingMode": "PAY_PER_REQUEST",
+    "KeySchema": [
+     {
+      "AttributeName": "PK",
+      "KeyType": "HASH"
+     },
+     {
+      "AttributeName": "SK",
+      "KeyType": "RANGE"
+     }
+    ],
+    "TableName": "prompt-versions-101487848346-us-east-1"
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PromptVersionsTable/Resource"
+   }
+  },
+  "PromptManagerFnServiceRoleF30D4134": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PromptManagerFn/ServiceRole/Resource"
+   }
+  },
+  "PromptManagerFnServiceRoleDefaultPolicy3DBCBE51": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "dynamodb:BatchGetItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:ConditionCheckItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:GetRecords",
+        "dynamodb:GetShardIterator",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:UpdateItem"
+       ],
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::GetAtt": [
+         "PromptVersionsTableB6C5A731",
+         "Arn"
+        ]
+       }
+      },
+      {
+       "Action": "bedrock:InvokeModel",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "PromptManagerFnServiceRoleDefaultPolicy3DBCBE51",
+    "Roles": [
+     {
+      "Ref": "PromptManagerFnServiceRoleF30D4134"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PromptManagerFn/ServiceRole/DefaultPolicy/Resource"
+   }
+  },
+  "PromptManagerFnB4374B2B": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Architectures": [
+     "arm64"
+    ],
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-101487848346-us-east-1",
+     "S3Key": "40aae9042506fb56a48f344025156c281ff173698e8d41bbcc09d12f5bbf9a14.zip"
+    },
+    "Environment": {
+     "Variables": {
+      "PROMPT_TABLE_NAME": {
+       "Ref": "PromptVersionsTableB6C5A731"
+      },
+      "BEDROCK_MODEL_ID": "us.anthropic.claude-3-7-sonnet-20250219-v1:0"
+     }
+    },
+    "Handler": "index.handler",
+    "MemorySize": 512,
+    "Role": {
+     "Fn::GetAtt": [
+      "PromptManagerFnServiceRoleF30D4134",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs18.x",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "PromptManagerFnServiceRoleDefaultPolicy3DBCBE51",
+    "PromptManagerFnServiceRoleF30D4134"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/PromptManagerFn/Resource",
+    "aws:asset:path": "asset.40aae9042506fb56a48f344025156c281ff173698e8d41bbcc09d12f5bbf9a14",
+    "aws:asset:is-bundled": true,
+    "aws:asset:property": "Code"
+   }
+  },
+  "AuctionProcessingStateMachineRole2833A012": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "states.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionProcessingStateMachine/Role/Resource"
+   }
+  },
+  "AuctionProcessingStateMachineRoleDefaultPolicy6D029AAF": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "lambda:InvokeFunction",
+       "Effect": "Allow",
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "CsvGeneratorFn6841E092",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::GetAtt": [
+          "PdfProcessorFn0C7ECA1E",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "CsvGeneratorFn6841E092",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "PdfProcessorFn0C7ECA1E",
+             "Arn"
+            ]
+           },
+           ":*"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "Action": [
+        "xray:GetSamplingRules",
+        "xray:GetSamplingTargets",
+        "xray:PutTelemetryRecords",
+        "xray:PutTraceSegments"
+       ],
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "AuctionProcessingStateMachineRoleDefaultPolicy6D029AAF",
+    "Roles": [
+     {
+      "Ref": "AuctionProcessingStateMachineRole2833A012"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionProcessingStateMachine/Role/DefaultPolicy/Resource"
+   }
+  },
+  "AuctionProcessingStateMachineF8884939": {
+   "Type": "AWS::StepFunctions::StateMachine",
+   "Properties": {
+    "DefinitionString": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"StartAt\":\"ProcessAllPdfs\",\"States\":{\"ProcessAllPdfs\":{\"Type\":\"Map\",\"ResultPath\":\"$.processingResults\",\"Next\":\"PrepareCsvInput\",\"Parameters\":{\"jobId.$\":\"$.jobId\",\"bucket.$\":\"$.bucket\",\"key.$\":\"$$.Map.Item.Value.key\",\"filename.$\":\"$$.Map.Item.Value.filename\"},\"ItemsPath\":\"$.files\",\"ItemProcessor\":{\"ProcessorConfig\":{\"Mode\":\"INLINE\"},\"StartAt\":\"ProcessPdfTask\",\"States\":{\"ProcessPdfTask\":{\"End\":true,\"Retry\":[{\"ErrorEquals\":[\"Lambda.ClientExecutionTimeoutException\",\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2},{\"ErrorEquals\":[\"States.ALL\"],\"IntervalSeconds\":5,\"MaxAttempts\":2,\"BackoffRate\":2}],\"Type\":\"Task\",\"OutputPath\":\"$.Payload\",\"Resource\":\"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+       {
+        "Fn::GetAtt": [
+         "PdfProcessorFn0C7ECA1E",
+         "Arn"
+        ]
+       },
+       "\",\"Payload.$\":\"$\"}}}},\"MaxConcurrency\":5},\"PrepareCsvInput\":{\"Type\":\"Pass\",\"Parameters\":{\"jobId.$\":\"$.jobId\",\"bucket.$\":\"$.bucket\",\"results.$\":\"$.processingResults\"},\"Next\":\"GenerateCsvTask\"},\"GenerateCsvTask\":{\"End\":true,\"Retry\":[{\"ErrorEquals\":[\"Lambda.ClientExecutionTimeoutException\",\"Lambda.ServiceException\",\"Lambda.AWSLambdaException\",\"Lambda.SdkClientException\"],\"IntervalSeconds\":2,\"MaxAttempts\":6,\"BackoffRate\":2}],\"Type\":\"Task\",\"OutputPath\":\"$.Payload\",\"Resource\":\"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":states:::lambda:invoke\",\"Parameters\":{\"FunctionName\":\"",
+       {
+        "Fn::GetAtt": [
+         "CsvGeneratorFn6841E092",
+         "Arn"
+        ]
+       },
+       "\",\"Payload.$\":\"$\"}}},\"TimeoutSeconds\":3600}"
+      ]
+     ]
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "AuctionProcessingStateMachineRole2833A012",
+      "Arn"
+     ]
+    },
+    "StateMachineName": "AuctionPdfProcessing",
+    "TracingConfiguration": {
+     "Enabled": true
+    }
+   },
+   "DependsOn": [
+    "AuctionProcessingStateMachineRoleDefaultPolicy6D029AAF",
+    "AuctionProcessingStateMachineRole2833A012"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionProcessingStateMachine/Resource"
+   }
+  },
+  "AuctionExtractorApiFE08AA79": {
+   "Type": "AWS::ApiGateway::RestApi",
+   "Properties": {
+    "Description": "API for auction PDF extraction service",
+    "Name": "Auction Extractor API"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Resource"
+   }
+  },
+  "AuctionExtractorApiCloudWatchRoleA1ED9E66": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "apigateway.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs"
+       ]
+      ]
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/CloudWatchRole/Resource"
+   }
+  },
+  "AuctionExtractorApiAccountCE01300B": {
+   "Type": "AWS::ApiGateway::Account",
+   "Properties": {
+    "CloudWatchRoleArn": {
+     "Fn::GetAtt": [
+      "AuctionExtractorApiCloudWatchRoleA1ED9E66",
+      "Arn"
+     ]
+    }
+   },
+   "DependsOn": [
+    "AuctionExtractorApiFE08AA79"
+   ],
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Account"
+   }
+  },
+  "AuctionExtractorApiDeploymentA7BC54BBdce91740e267cdd3a64c9ad0f71d3a14": {
+   "Type": "AWS::ApiGateway::Deployment",
+   "Properties": {
+    "Description": "API for auction PDF extraction service",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "DependsOn": [
+    "AuctionExtractorApijobsjobIddownloadGET73839C34",
+    "AuctionExtractorApijobsjobIddownloadOPTIONS70516F59",
+    "AuctionExtractorApijobsjobIddownload098F1B92",
+    "AuctionExtractorApijobsjobIdOPTIONS2A55E394",
+    "AuctionExtractorApijobsjobId4F02E2B2",
+    "AuctionExtractorApijobsjobIdstartOPTIONS20A70405",
+    "AuctionExtractorApijobsjobIdstartPOST845E00AD",
+    "AuctionExtractorApijobsjobIdstart3D997348",
+    "AuctionExtractorApijobsjobIdstatusGET1E1CB9D1",
+    "AuctionExtractorApijobsjobIdstatusOPTIONSF9A7A318",
+    "AuctionExtractorApijobsjobIdstatus052C0F17",
+    "AuctionExtractorApijobsOPTIONS27E4BFD0",
+    "AuctionExtractorApijobsPOST52842B94",
+    "AuctionExtractorApijobsD8DB8308",
+    "AuctionExtractorApiOPTIONS660D4253",
+    "AuctionExtractorApipromptscurrentGET8EBDD709",
+    "AuctionExtractorApipromptscurrentOPTIONSAC2CA956",
+    "AuctionExtractorApipromptscurrentDF4EED5F",
+    "AuctionExtractorApipromptsOPTIONS49BFF88D",
+    "AuctionExtractorApiprompts776AC55D",
+    "AuctionExtractorApipromptsrollbackidOPTIONS8CD37C97",
+    "AuctionExtractorApipromptsrollbackidPOST34B3E259",
+    "AuctionExtractorApipromptsrollbackidB286AD13",
+    "AuctionExtractorApipromptsrollbackOPTIONS86632588",
+    "AuctionExtractorApipromptsrollback2CB7AFA8",
+    "AuctionExtractorApipromptssuggestOPTIONSE8F0E55A",
+    "AuctionExtractorApipromptssuggestPOSTAB6D6B43",
+    "AuctionExtractorApipromptssuggest0AF1E1AD",
+    "AuctionExtractorApipromptsversionsiddiffGETB72282B4",
+    "AuctionExtractorApipromptsversionsiddiffOPTIONS7B749BDF",
+    "AuctionExtractorApipromptsversionsiddiffBB36053A",
+    "AuctionExtractorApipromptsversionsidGETEEE0D117",
+    "AuctionExtractorApipromptsversionsidOPTIONSF19C8773",
+    "AuctionExtractorApipromptsversionsidE956EE93",
+    "AuctionExtractorApipromptsversionsGETD6517D70",
+    "AuctionExtractorApipromptsversionsOPTIONS16E10504",
+    "AuctionExtractorApipromptsversionsPOST5B357338",
+    "AuctionExtractorApipromptsversionsAF2A1F89"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Deployment/Resource",
+    "aws:cdk:do-not-refactor": true
+   }
+  },
+  "AuctionExtractorApiDeploymentStageprodE4B3F0A6": {
+   "Type": "AWS::ApiGateway::Stage",
+   "Properties": {
+    "DeploymentId": {
+     "Ref": "AuctionExtractorApiDeploymentA7BC54BBdce91740e267cdd3a64c9ad0f71d3a14"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    },
+    "StageName": "prod"
+   },
+   "DependsOn": [
+    "AuctionExtractorApiAccountCE01300B"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/DeploymentStage.prod/Resource"
+   }
+  },
+  "AuctionExtractorApiOPTIONS660D4253": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Fn::GetAtt": [
+      "AuctionExtractorApiFE08AA79",
+      "RootResourceId"
+     ]
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsD8DB8308": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "AuctionExtractorApiFE08AA79",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "jobs",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/Resource"
+   }
+  },
+  "AuctionExtractorApijobsOPTIONS27E4BFD0": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsD8DB8308"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsPOSTApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211APOSTjobsD1025E6F": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/POST/jobs"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/POST/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..jobs"
+   }
+  },
+  "AuctionExtractorApijobsPOSTApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211APOSTjobs05C5B277": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/POST/jobs"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/POST/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..jobs"
+   }
+  },
+  "AuctionExtractorApijobsPOST52842B94": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "JobOrchestratorFn64432A0E",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsD8DB8308"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/POST/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobId4F02E2B2": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApijobsD8DB8308"
+    },
+    "PathPart": "{jobId}",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdOPTIONS2A55E394": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobId4F02E2B2"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstart3D997348": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApijobsjobId4F02E2B2"
+    },
+    "PathPart": "start",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/start/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstartOPTIONS20A70405": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIdstart3D997348"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/start/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstartPOSTApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211APOSTjobsjobIdstartEA3BC2FB": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/POST/jobs/*/start"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/start/POST/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..jobs.{jobId}.start"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstartPOSTApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211APOSTjobsjobIdstart9B1DD239": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/POST/jobs/*/start"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/start/POST/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..jobs.{jobId}.start"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstartPOST845E00AD": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "JobOrchestratorFn64432A0E",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIdstart3D997348"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/start/POST/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstatus052C0F17": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApijobsjobId4F02E2B2"
+    },
+    "PathPart": "status",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/status/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstatusOPTIONSF9A7A318": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIdstatus052C0F17"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/status/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstatusGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETjobsjobIdstatusCCF2F9F3": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/jobs/*/status"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/status/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..jobs.{jobId}.status"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstatusGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETjobsjobIdstatus10108F19": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/jobs/*/status"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/status/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..jobs.{jobId}.status"
+   }
+  },
+  "AuctionExtractorApijobsjobIdstatusGET1E1CB9D1": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "JobOrchestratorFn64432A0E",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIdstatus052C0F17"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/status/GET/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIddownload098F1B92": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApijobsjobId4F02E2B2"
+    },
+    "PathPart": "download",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/download/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIddownloadOPTIONS70516F59": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIddownload098F1B92"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/download/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApijobsjobIddownloadGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETjobsjobIddownload0291E47A": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/jobs/*/download"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/download/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..jobs.{jobId}.download"
+   }
+  },
+  "AuctionExtractorApijobsjobIddownloadGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETjobsjobIddownloadF8417061": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "JobOrchestratorFn64432A0E",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/jobs/*/download"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/download/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..jobs.{jobId}.download"
+   }
+  },
+  "AuctionExtractorApijobsjobIddownloadGET73839C34": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "JobOrchestratorFn64432A0E",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApijobsjobIddownload098F1B92"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/jobs/{jobId}/download/GET/Resource"
+   }
+  },
+  "AuctionExtractorApiprompts776AC55D": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Fn::GetAtt": [
+      "AuctionExtractorApiFE08AA79",
+      "RootResourceId"
+     ]
+    },
+    "PathPart": "prompts",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsOPTIONS49BFF88D": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApiprompts776AC55D"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptscurrentDF4EED5F": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApiprompts776AC55D"
+    },
+    "PathPart": "current",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/current/Resource"
+   }
+  },
+  "AuctionExtractorApipromptscurrentOPTIONSAC2CA956": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptscurrentDF4EED5F"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/current/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptscurrentGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptscurrent9C42E20B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/prompts/current"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/current/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.current"
+   }
+  },
+  "AuctionExtractorApipromptscurrentGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptscurrentF0D10C19": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/prompts/current"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/current/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.current"
+   }
+  },
+  "AuctionExtractorApipromptscurrentGET8EBDD709": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptscurrentDF4EED5F"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/current/GET/Resource"
+   }
+  },
+  "AuctionExtractorApipromptssuggest0AF1E1AD": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApiprompts776AC55D"
+    },
+    "PathPart": "suggest",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/suggest/Resource"
+   }
+  },
+  "AuctionExtractorApipromptssuggestOPTIONSE8F0E55A": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptssuggest0AF1E1AD"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/suggest/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptssuggestPOSTApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptssuggestB25EDB09": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/POST/prompts/suggest"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/suggest/POST/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.suggest"
+   }
+  },
+  "AuctionExtractorApipromptssuggestPOSTApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptssuggest9E1340C4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/POST/prompts/suggest"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/suggest/POST/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.suggest"
+   }
+  },
+  "AuctionExtractorApipromptssuggestPOSTAB6D6B43": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptssuggest0AF1E1AD"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/suggest/POST/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsAF2A1F89": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApiprompts776AC55D"
+    },
+    "PathPart": "versions",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsOPTIONS16E10504": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsAF2A1F89"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversionsE1C009B0": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/prompts/versions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions"
+   }
+  },
+  "AuctionExtractorApipromptsversionsGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversions08DBB85B": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/prompts/versions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions"
+   }
+  },
+  "AuctionExtractorApipromptsversionsGETD6517D70": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsAF2A1F89"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/GET/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsPOSTApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptsversionsF1F92779": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/POST/prompts/versions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/POST/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.versions"
+   }
+  },
+  "AuctionExtractorApipromptsversionsPOSTApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptsversions1B823EEE": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/POST/prompts/versions"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/POST/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.versions"
+   }
+  },
+  "AuctionExtractorApipromptsversionsPOST5B357338": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsAF2A1F89"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/POST/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsidE956EE93": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApipromptsversionsAF2A1F89"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsidOPTIONSF19C8773": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsidE956EE93"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsidGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversionsid2AA2D991": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/prompts/versions/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions.{id}"
+   }
+  },
+  "AuctionExtractorApipromptsversionsidGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversionsid449812C6": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/prompts/versions/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions.{id}"
+   }
+  },
+  "AuctionExtractorApipromptsversionsidGETEEE0D117": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsidE956EE93"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/GET/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsiddiffBB36053A": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApipromptsversionsidE956EE93"
+    },
+    "PathPart": "diff",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/diff/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsiddiffOPTIONS7B749BDF": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsiddiffBB36053A"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/diff/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsversionsiddiffGETApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversionsiddiff43AF5444": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/GET/prompts/versions/*/diff"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/diff/GET/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions.{id}.diff"
+   }
+  },
+  "AuctionExtractorApipromptsversionsiddiffGETApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211AGETpromptsversionsiddiff1AE2D387": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/GET/prompts/versions/*/diff"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/diff/GET/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.GET..prompts.versions.{id}.diff"
+   }
+  },
+  "AuctionExtractorApipromptsversionsiddiffGETB72282B4": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "GET",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsversionsiddiffBB36053A"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/versions/{id}/diff/GET/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsrollback2CB7AFA8": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApiprompts776AC55D"
+    },
+    "PathPart": "rollback",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackOPTIONS86632588": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsrollback2CB7AFA8"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackidB286AD13": {
+   "Type": "AWS::ApiGateway::Resource",
+   "Properties": {
+    "ParentId": {
+     "Ref": "AuctionExtractorApipromptsrollback2CB7AFA8"
+    },
+    "PathPart": "{id}",
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/{id}/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackidOPTIONS8CD37C97": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": false,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "OPTIONS",
+    "Integration": {
+     "IntegrationResponses": [
+      {
+       "ResponseParameters": {
+        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Api-Key'",
+        "method.response.header.Access-Control-Allow-Origin": "'*'",
+        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET,PUT,POST,DELETE,PATCH,HEAD'"
+       },
+       "StatusCode": "204"
+      }
+     ],
+     "RequestTemplates": {
+      "application/json": "{ statusCode: 200 }"
+     },
+     "Type": "MOCK"
+    },
+    "MethodResponses": [
+     {
+      "ResponseParameters": {
+       "method.response.header.Access-Control-Allow-Headers": true,
+       "method.response.header.Access-Control-Allow-Origin": true,
+       "method.response.header.Access-Control-Allow-Methods": true
+      },
+      "StatusCode": "204"
+     }
+    ],
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsrollbackidB286AD13"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/{id}/OPTIONS/Resource"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackidPOSTApiPermissionAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptsrollbackid4F48E1B4": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/",
+       {
+        "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+       },
+       "/POST/prompts/rollback/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/{id}/POST/ApiPermission.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.rollback.{id}"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackidPOSTApiPermissionTestAuctionExtractorStackAuctionExtractorApiB8E7211APOSTpromptsrollbackid29815E27": {
+   "Type": "AWS::Lambda::Permission",
+   "Properties": {
+    "Action": "lambda:InvokeFunction",
+    "FunctionName": {
+     "Fn::GetAtt": [
+      "PromptManagerFnB4374B2B",
+      "Arn"
+     ]
+    },
+    "Principal": "apigateway.amazonaws.com",
+    "SourceArn": {
+     "Fn::Join": [
+      "",
+      [
+       "arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":execute-api:us-east-1:101487848346:",
+       {
+        "Ref": "AuctionExtractorApiFE08AA79"
+       },
+       "/test-invoke-stage/POST/prompts/rollback/*"
+      ]
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/{id}/POST/ApiPermission.Test.AuctionExtractorStackAuctionExtractorApiB8E7211A.POST..prompts.rollback.{id}"
+   }
+  },
+  "AuctionExtractorApipromptsrollbackidPOST34B3E259": {
+   "Type": "AWS::ApiGateway::Method",
+   "Properties": {
+    "ApiKeyRequired": true,
+    "AuthorizationType": "NONE",
+    "HttpMethod": "POST",
+    "Integration": {
+     "IntegrationHttpMethod": "POST",
+     "Type": "AWS_PROXY",
+     "Uri": {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":apigateway:us-east-1:lambda:path/2015-03-31/functions/",
+        {
+         "Fn::GetAtt": [
+          "PromptManagerFnB4374B2B",
+          "Arn"
+         ]
+        },
+        "/invocations"
+       ]
+      ]
+     }
+    },
+    "ResourceId": {
+     "Ref": "AuctionExtractorApipromptsrollbackidB286AD13"
+    },
+    "RestApiId": {
+     "Ref": "AuctionExtractorApiFE08AA79"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/Default/prompts/rollback/{id}/POST/Resource"
+   }
+  },
+  "AuctionExtractorApiAuctionExtractorApiKey9798D72F": {
+   "Type": "AWS::ApiGateway::ApiKey",
+   "Properties": {
+    "Description": "API key for auction extractor",
+    "Enabled": true,
+    "Name": "auction-extractor-key",
+    "StageKeys": [
+     {
+      "RestApiId": {
+       "Ref": "AuctionExtractorApiFE08AA79"
+      },
+      "StageName": {
+       "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+      }
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/AuctionExtractorApiKey/Resource"
+   }
+  },
+  "AuctionExtractorApiAuctionExtractorUsagePlanA2A55B07": {
+   "Type": "AWS::ApiGateway::UsagePlan",
+   "Properties": {
+    "ApiStages": [
+     {
+      "ApiId": {
+       "Ref": "AuctionExtractorApiFE08AA79"
+      },
+      "Stage": {
+       "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+      },
+      "Throttle": {}
+     }
+    ],
+    "Description": "Standard usage plan",
+    "Quota": {
+     "Limit": 1000,
+     "Period": "MONTH"
+    },
+    "Throttle": {
+     "BurstLimit": 20,
+     "RateLimit": 10
+    },
+    "UsagePlanName": "Standard"
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/AuctionExtractorUsagePlan/Resource"
+   }
+  },
+  "AuctionExtractorApiAuctionExtractorUsagePlanUsagePlanKeyResourceAuctionExtractorStackAuctionExtractorApiAuctionExtractorApiKeyE86CD1AD56920495": {
+   "Type": "AWS::ApiGateway::UsagePlanKey",
+   "Properties": {
+    "KeyId": {
+     "Ref": "AuctionExtractorApiAuctionExtractorApiKey9798D72F"
+    },
+    "KeyType": "API_KEY",
+    "UsagePlanId": {
+     "Ref": "AuctionExtractorApiAuctionExtractorUsagePlanA2A55B07"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/AuctionExtractorApi/AuctionExtractorUsagePlan/UsagePlanKeyResource:AuctionExtractorStackAuctionExtractorApiAuctionExtractorApiKeyE86CD1AD"
+   }
+  },
+  "OAIE1EFC67F": {
+   "Type": "AWS::CloudFront::CloudFrontOriginAccessIdentity",
+   "Properties": {
+    "CloudFrontOriginAccessIdentityConfig": {
+     "Comment": "OAI for Auction Extractor frontend"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/OAI/Resource"
+   }
+  },
+  "FrontendDistributionE6EAF405": {
+   "Type": "AWS::CloudFront::Distribution",
+   "Properties": {
+    "DistributionConfig": {
+     "CustomErrorResponses": [
+      {
+       "ErrorCachingMinTTL": 300,
+       "ErrorCode": 404,
+       "ResponseCode": 200,
+       "ResponsePagePath": "/index.html"
+      },
+      {
+       "ErrorCachingMinTTL": 300,
+       "ErrorCode": 403,
+       "ResponseCode": 200,
+       "ResponsePagePath": "/index.html"
+      }
+     ],
+     "DefaultCacheBehavior": {
+      "CachePolicyId": "658327ea-f89d-4fab-a63d-7e88639e58f6",
+      "Compress": true,
+      "TargetOriginId": "AuctionExtractorStackFrontendDistributionOrigin1B783B305",
+      "ViewerProtocolPolicy": "redirect-to-https"
+     },
+     "DefaultRootObject": "index.html",
+     "Enabled": true,
+     "HttpVersion": "http2",
+     "IPV6Enabled": true,
+     "Origins": [
+      {
+       "DomainName": {
+        "Fn::GetAtt": [
+         "FrontendBucketEFE2E19C",
+         "RegionalDomainName"
+        ]
+       },
+       "Id": "AuctionExtractorStackFrontendDistributionOrigin1B783B305",
+       "S3OriginConfig": {
+        "OriginAccessIdentity": {
+         "Fn::Join": [
+          "",
+          [
+           "origin-access-identity/cloudfront/",
+           {
+            "Ref": "OAIE1EFC67F"
+           }
+          ]
+         ]
+        }
+       }
+      }
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/FrontendDistribution/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/21S0W7iMBD8lr4bXwsn3TOlQqpargjaZ7Sxl3RJYkfZNSiK8u+VnVBA4mlmspOJd5ypns7+6qcHOPHE2GJSUqa7rYApFJx41/FMd8/BFChqsXcjG2DtSzLt5fGoB/EMjL0qocos7Jy3eGD9P8EyOCPknSKodLfxJcaIhJfEgfWKZztgRmE9jzAG6m6xd7850Y5NRczkXa9s66DyNtPdJ2RDeCK9YsF6P77FOwEuWL+nwFd39AXeGnS3glqtgVltBQRXYL7Jpbxr3SuoKQfBE7S62yDLvKa00YXOjfHBiXrBuvRthS6VeaW2Avk5OUe1QfahMRhLVCuUb2/jcGTn6fiRgc9resNU3ci+GHJcl5D6uS/esO2VKX2w+8Y70d1HQznF0yLzq0UnJClyET3L6LnreCGWhrJwvo1r3fdqEVh8dffUt6N1449ksUlrp/uOdZDLb1b+CFIH6VX8qfSB/xynj/rpn358ODDRpAlOqEK9GfAHITPnD98CAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "AuctionExtractorStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "AuctionExtractorApiEndpointF591626C": {
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "AuctionExtractorApiFE08AA79"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiEndpoint": {
+   "Description": "API Gateway endpoint URL",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Ref": "AuctionExtractorApiFE08AA79"
+      },
+      ".execute-api.us-east-1.",
+      {
+       "Ref": "AWS::URLSuffix"
+      },
+      "/",
+      {
+       "Ref": "AuctionExtractorApiDeploymentStageprodE4B3F0A6"
+      },
+      "/"
+     ]
+    ]
+   }
+  },
+  "ApiKeyId": {
+   "Description": "API Key ID (use AWS CLI to get the actual key value)",
+   "Value": {
+    "Ref": "AuctionExtractorApiAuctionExtractorApiKey9798D72F"
+   }
+  },
+  "FrontendUrl": {
+   "Description": "CloudFront distribution URL for frontend",
+   "Value": {
+    "Fn::Join": [
+     "",
+     [
+      "https://",
+      {
+       "Fn::GetAtt": [
+        "FrontendDistributionE6EAF405",
+        "DomainName"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  "FrontendBucketName": {
+   "Description": "S3 bucket for frontend deployment",
+   "Value": {
+    "Ref": "FrontendBucketEFE2E19C"
+   }
+  },
+  "StorageBucketName": {
+   "Description": "S3 bucket for PDF and CSV storage",
+   "Value": {
+    "Ref": "StorageBucket19DB2FF8"
+   }
+  },
+  "StateMachineArn": {
+   "Description": "Step Functions state machine ARN",
+   "Value": {
+    "Ref": "AuctionProcessingStateMachineF8884939"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

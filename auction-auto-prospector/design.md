@@ -1,29 +1,30 @@
-# auction-auto-prospector
+# prompt-enhancer
 
 ## Overview
 
-CLI service that take auction notices and extracts pre determined information.
+Current service output can be enhanced by improving the prompt, we need a interface to request changes that will go through a GenAI pipeline that will suggest chages to be made.
 
-## Requirements
+## Requirement
 
-- Service should be able to receives a PDF file for individual auctions
-- It should be able to extract predetermined information and output in a CSV file
+- User should be able to see the current service prompt
+- User should be able to input a change suggestion to improve the prompt
+- App will suggest changes based on user input in git commit format
+- User should be able to approve or decline the change
+- User should be able to save the changes, which will create a new prompt version
+- User should be able to rollback prompt version from a list of versions
 
-## Assumptions
+## Change Request Flow
 
-- Auction notices will be in Brazilian Portuguese
-- Required information will be in Brazilian Portuguese
+1. User will input request on text area
+2. User confirms the request
+3. Request goes through Amazon bedrock GenAi pipeline and returns json formatted git style suggestions (with lines changed added and deleted)
+4. Suggestions are rendered independetly to user in card format
+5. User can approve or decline suggestions
+6. User saves the changes, new version is created
 
-## Components
+## Rollback version flow
 
-1. PDF reader: takes PDF files from a local directory and converts to MD (markdown)
-
-2. GenAI Extractor: passes to AWS Bedrock pipeline prompt to extract necessary data (required fields can be found in `./fields.md`)
-
-3. CSV writer: Write CSV with the fields and the values extracted
-
-## Use Case
-
-- User adds PDF files to directory
-- Runs service command
-- Service process and outputs the CSV in local output directory
+1. User selects version from version list
+2. Version diff is shown comparing with current
+3. User selects to confirm rollback
+4. New version with old changes is created

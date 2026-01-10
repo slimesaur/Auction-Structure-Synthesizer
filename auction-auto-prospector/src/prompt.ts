@@ -23,11 +23,33 @@ Regras:
 - tipo_leilao:
   - "judicial" = leilões de varas cíveis, trabalhistas, federais, tribunais, poder judiciário, cumprimento de sentença
   - "extra judicial" = leilões de bancos, financeiras, instituições privadas, alienação fiduciária por bancos
+  - IMPORTANTE: A presença de um número de processo judicial (ex: 0017277-05.2023.8.16.0001) indica que é SEMPRE "judicial". Todo leilão judicial terá um número de processo vinculado.
 - tipo_imovel:
   - "apartamento" = unidades em edifícios, flats
   - "casa" = casas, sobrados, residências independentes
   - "comercial" = lojas, salas comerciais, galpões, escritórios
   - "terreno" = lotes, terrenos baldios, áreas sem construção
+
+Regras para endereco_completo:
+- Procure o endereço em TODOS os parágrafos do edital, não apenas no início
+- INCLUA todos os complementos: número do apartamento, bloco, andar, tipo de unidade, sala, etc.
+- Exemplo: "Avenida Brasília nº 4380, APARTAMENTO Nº 02, TIPO AP-2-51, DO BLOCO 04"
+- O endereço pode estar em parágrafos diferentes da descrição do imóvel
+
+Regras para valor_primeiro_leilao:
+- Se o valor do primeiro leilão estiver explícito, use esse valor
+- Se NÃO estiver explícito, use o valor_avaliacao como valor_primeiro_leilao (por protocolo legal, o primeiro leilão sempre inicia pelo valor de avaliação)
+
+Regras para valor_segundo_leilao:
+- Se o edital indicar explicitamente um valor para o segundo leilão, use esse valor
+- Se o edital mencionar que o segundo leilão aceita lances a partir de uma porcentagem do valor de avaliação (ex: "50% do valor da avaliação", "não inferior a 50%", "preço vil inferior a 50%"), CALCULE o valor: multiplique o valor_avaliacao pela porcentagem indicada
+- Exemplo: se valor_avaliacao = 471620.00 e o edital diz "não podendo ser por preço vil (inferior a 50% do valor da avaliação)", então valor_segundo_leilao = 235810.00
+
+Regras para datas de leilão:
+- Se o edital contiver múltiplas datas para o mesmo leilão (primeiro ou segundo), prefira as datas mais recentes/futuras
+- Isso ocorre quando leilões são remarcados e o edital é atualizado com novas datas
+- Procure por termos como "nova data", "remarcado", "adiado para", ou simplesmente datas posteriores às originalmente listadas
+
 - Responda APENAS com o JSON válido, sem texto adicional, sem markdown, sem blocos de código
 
 TEXTO DO EDITAL:
