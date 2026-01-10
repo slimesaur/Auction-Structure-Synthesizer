@@ -1,0 +1,29 @@
+## TIPO DO LEILÃO
+
+- judicial
+- extra judicial
+
+## TIPO DO IMÓVEL
+
+- apartamento
+- ccasa
+- comercial
+- terreno
+
+## ENDEREÇO COMPLETO
+
+## BAIRRO
+
+## CIDADE
+
+## LEILOEIRO (NOME)
+
+## DATA DO PRIMEIRO LEILAO
+
+## DATA DO SEGUNDO LEILAO
+
+## VALOR DO PRIMEIRO LEILAO
+
+## VALOR DO SEGUNDO LEILAO
+
+## VALOR DE AVALIACAO
